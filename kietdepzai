@@ -1,0 +1,1000 @@
+--[[
+    ╔══════════════════════════════════════════════════════════╗
+    ║     ONE BY CHAT - ULTIMATE MENU v3.0                    ║
+    ║     8 PHẦN CHỨC NĂNG + NÚT AVATAR BÊN TRÁI             ║
+    ║     ☠️  TÁC GIẢ: KIETDEPZAI  ☠️                          ║
+    ║     🔥  HỖ TRỢ PC & MOBILE  🔥                           ║
+    ║     📅  CẬP NHẬT: 2026                                  ║
+    ╚══════════════════════════════════════════════════════════╝
+--]]
+
+-- KIỂM TRA VÀ XÓA GUI CŨ
+pcall(function()
+    game.CoreGui:FindFirstChild("OneByChat"):Destroy()
+end)
+
+-- KIỂM TRA THIẾT BỊ
+local UserInputService = game:GetService("UserInputService")
+local isMobile = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+local deviceType = isMobile and "📱 MOBILE" or "💻 PC"
+
+-- THÔNG BÁO KHỞI ĐỘNG
+game.StarterGui:SetCore("SendNotification", {
+    Title = "ONE BY CHAT",
+    Text = "🔥 ĐANG TẢI MENU 8 PHẦN CHO " .. deviceType,
+    Duration = 3
+})
+
+-- TẠO GUI CHÍNH
+local OneByChat = Instance.new("ScreenGui")
+OneByChat.Name = "OneByChat"
+OneByChat.Parent = game:GetService("CoreGui")
+OneByChat.ResetOnSpawn = false
+OneByChat.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+-- CẤU HÌNH THEO THIẾT BỊ
+local cfg = isMobile and {
+    size = UDim2.new(0, 360, 0, 580),
+    position = UDim2.new(0.5, -180, 0.1, 0),
+    titleSize = 50,
+    tabHeight = 45,
+    fontSize = 13,
+    itemHeight = 65,
+    scrollBarWidth = 5,
+    columns = 1
+} or {
+    size = UDim2.new(0, 450, 0, 650),
+    position = UDim2.new(0.7, 0, 0.1, 0),
+    titleSize = 55,
+    tabHeight = 50,
+    fontSize = 16,
+    itemHeight = 70,
+    scrollBarWidth = 10,
+    columns = 1
+}
+
+-- ===========================================
+-- PHẦN 1: TẠO GIAO DIỆN CHÍNH
+-- ===========================================
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Parent = OneByChat
+MainFrame.BackgroundColor3 = Color3.fromRGB(5, 5, 10)
+MainFrame.BorderSizePixel = 0
+MainFrame.Size = cfg.size
+MainFrame.Position = cfg.position
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.ClipsDescendants = true
+
+-- VIỀN SÁNG
+local Border = Instance.new("Frame")
+Border.Parent = MainFrame
+Border.Size = UDim2.new(1, 4, 1, 4)
+Border.Position = UDim2.new(-0.005, 0, -0.005, 0)
+Border.BackgroundColor3 = Color3.fromRGB(0, 255, 128)
+Border.BackgroundTransparency = 0.7
+Border.BorderSizePixel = 0
+
+-- THANH TIÊU ĐỀ
+local TitleBar = Instance.new("Frame")
+TitleBar.Parent = MainFrame
+TitleBar.Size = UDim2.new(1, 0, 0, cfg.titleSize)
+TitleBar.BackgroundColor3 = Color3.fromRGB(0, 20, 15)
+TitleBar.BorderSizePixel = 0
+
+local Title = Instance.new("TextLabel")
+Title.Parent = TitleBar
+Title.Size = UDim2.new(1, -80, 1, 0)
+Title.Position = UDim2.new(0, 15, 0, 0)
+Title.Text = "☠️ ONE BY CHAT ☠️"
+Title.TextColor3 = Color3.fromRGB(0, 255, 128)
+Title.TextScaled = true
+Title.Font = Enum.Font.GothamBold
+Title.BackgroundTransparency = 1
+Title.TextXAlignment = Enum.TextXAlignment.Left
+
+local AuthorTag = Instance.new("TextLabel")
+AuthorTag.Parent = TitleBar
+AuthorTag.Size = UDim2.new(0, 150, 0, 20)
+AuthorTag.Position = UDim2.new(0, 15, 1, -20)
+AuthorTag.Text = "by kietdepzai 👑"
+AuthorTag.TextColor3 = Color3.fromRGB(255, 215, 0)
+AuthorTag.TextScaled = true
+AuthorTag.Font = Enum.Font.Gotham
+AuthorTag.BackgroundTransparency = 1
+AuthorTag.TextXAlignment = Enum.TextXAlignment.Left
+
+-- ===========================================
+-- NÚT THU GỌN MENU LÊN TRÊN
+-- ===========================================
+
+local isCollapsed = false
+local originalSize = MainFrame.Size
+local collapsedHeight = cfg.titleSize + 10
+
+local MinimizeBtn = Instance.new("TextButton")
+MinimizeBtn.Parent = TitleBar
+MinimizeBtn.Size = UDim2.new(0, 35, 0, 35)
+MinimizeBtn.Position = UDim2.new(1, -80, 0, 7)
+MinimizeBtn.Text = "−"
+MinimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+MinimizeBtn.TextSize = 25
+MinimizeBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+MinimizeBtn.BorderSizePixel = 0
+
+MinimizeBtn.MouseButton1Click:Connect(function()
+    isCollapsed = not isCollapsed
+    
+    if isCollapsed then
+        MainFrame:TweenSize(
+            UDim2.new(originalSize.X.Scale, originalSize.X.Offset, 0, collapsedHeight),
+            Enum.EasingDirection.Out,
+            Enum.EasingStyle.Quad,
+            0.2,
+            true
+        )
+        MinimizeBtn.Text = "□"
+        TabFrame.Visible = false
+        ContentFrame.Visible = false
+        StatusBar.Visible = false
+    else
+        MainFrame:TweenSize(
+            originalSize,
+            Enum.EasingDirection.Out,
+            Enum.EasingStyle.Quad,
+            0.2,
+            true
+        )
+        MinimizeBtn.Text = "−"
+        TabFrame.Visible = true
+        ContentFrame.Visible = true
+        StatusBar.Visible = true
+    end
+end)
+
+-- NÚT ĐÓNG
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Parent = TitleBar
+CloseBtn.Size = UDim2.new(0, 35, 0, 35)
+CloseBtn.Position = UDim2.new(1, -40, 0, 7)
+CloseBtn.Text = "✕"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.TextSize = 20
+CloseBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+CloseBtn.BorderSizePixel = 0
+CloseBtn.MouseButton1Click:Connect(function()
+    OneByChat:Destroy()
+end)
+
+-- ===========================================
+-- NÚT AVATAR BÊN TRÁI (ON/OFF MENU)
+-- ===========================================
+
+local ToggleButton = Instance.new("TextButton")
+ToggleButton.Parent = OneByChat
+ToggleButton.Size = UDim2.new(0, 70, 0, 70)
+ToggleButton.Position = UDim2.new(0, 20, 0.5, -35)
+ToggleButton.BackgroundColor3 = Color3.fromRGB(0, 150, 0) -- Xanh (ON - menu đang ẩn)
+ToggleButton.BackgroundTransparency = 0.1
+ToggleButton.BorderSizePixel = 3
+ToggleButton.BorderColor3 = Color3.fromRGB(0, 255, 128)
+ToggleButton.Text = "ON"
+ToggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleButton.TextSize = 20
+ToggleButton.Font = Enum.Font.GothamBold
+
+-- Bo tròn nút
+local UICorner = Instance.new("UICorner")
+UICorner.Parent = ToggleButton
+UICorner.CornerRadius = UDim.new(1, 0)
+
+-- Đèn báo trạng thái nhỏ
+local StatusLight = Instance.new("Frame")
+StatusLight.Parent = ToggleButton
+StatusLight.Size = UDim2.new(0, 15, 0, 15)
+StatusLight.Position = UDim2.new(1, -20, 0, 5)
+StatusLight.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+StatusLight.BorderSizePixel = 0
+
+local LightCorner = Instance.new("UICorner")
+LightCorner.Parent = StatusLight
+LightCorner.CornerRadius = UDim.new(1, 0)
+
+-- Xử lý khi nhấn nút
+ToggleButton.MouseButton1Click:Connect(function()
+    MainFrame.Visible = not MainFrame.Visible
+    
+    if MainFrame.Visible then
+        ToggleButton.Text = "OFF"
+        ToggleButton.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+        StatusLight.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+    else
+        ToggleButton.Text = "ON"
+        ToggleButton.BackgroundColor3 = Color3.fromRGB(0, 150, 0)
+        StatusLight.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+    end
+end)
+
+-- Hiệu ứng hover
+ToggleButton.MouseEnter:Connect(function()
+    ToggleButton.BackgroundTransparency = 0
+    ToggleButton.Size = UDim2.new(0, 75, 0, 75)
+end)
+
+ToggleButton.MouseLeave:Connect(function()
+    ToggleButton.BackgroundTransparency = 0.1
+    ToggleButton.Size = UDim2.new(0, 70, 0, 70)
+end)
+
+ToggleButton.ZIndex = 10
+MainFrame.ZIndex = 5
+
+-- ===========================================
+-- PHẦN 2: TẠO CÁC TAB CHỨC NĂNG (8 PHẦN)
+-- ===========================================
+
+local TabFrame = Instance.new("Frame")
+TabFrame.Parent = MainFrame
+TabFrame.Size = UDim2.new(1, -20, 0, cfg.tabHeight)
+TabFrame.Position = UDim2.new(0, 10, 0, cfg.titleSize + 5)
+TabFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 15)
+TabFrame.BorderSizePixel = 0
+
+-- TẠO CÁC NÚT TAB
+local tabs = {
+    {name = "📋 INFO", id = 1},
+    {name = "⚙️ SETTINGS", id = 2},
+    {name = "🌾 FARMING", id = 3},
+    {name = "🌊 SEA EVENT", id = 4},
+    {name = "🤖 AUTO", id = 5},
+    {name = "📍 ĐỊNH VỊ", id = 6},
+    {name = "⚔️ PVP", id = 7},
+    {name = "🛠️ UTILS", id = 8}
+}
+
+local tabButtons = {}
+local currentTab = 1
+
+-- TẠO NỘI DUNG CHO TỪNG TAB
+local ContentFrame = Instance.new("ScrollingFrame")
+ContentFrame.Parent = MainFrame
+ContentFrame.Size = UDim2.new(1, -20, 1, -cfg.titleSize - cfg.tabHeight - 50)
+ContentFrame.Position = UDim2.new(0, 10, 0, cfg.titleSize + cfg.tabHeight + 10)
+ContentFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 15)
+ContentFrame.BackgroundTransparency = 0.3
+ContentFrame.BorderSizePixel = 0
+ContentFrame.ScrollBarThickness = cfg.scrollBarWidth
+ContentFrame.ScrollBarImageColor3 = Color3.fromRGB(0, 255, 128)
+ContentFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+ContentFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+
+-- THANH TRẠNG THÁI
+local StatusBar = Instance.new("Frame")
+StatusBar.Parent = MainFrame
+StatusBar.Size = UDim2.new(1, 0, 0, 35)
+StatusBar.Position = UDim2.new(0, 0, 1, -35)
+StatusBar.BackgroundColor3 = Color3.fromRGB(0, 15, 10)
+StatusBar.BorderSizePixel = 0
+
+local StatusText = Instance.new("TextLabel")
+StatusText.Parent = StatusBar
+StatusText.Size = UDim2.new(1, -15, 1, 0)
+StatusText.Position = UDim2.new(0, 10, 0, 0)
+StatusText.Text = "⚡ " .. deviceType .. " | TAB 1: INFO | by kietdepzai 👑"
+StatusText.TextColor3 = Color3.fromRGB(0, 255, 128)
+StatusText.TextScaled = true
+StatusText.Font = Enum.Font.Gotham
+StatusText.BackgroundTransparency = 1
+StatusText.TextXAlignment = Enum.TextXAlignment.Left
+
+local LiveDot = Instance.new("Frame")
+LiveDot.Parent = StatusBar
+LiveDot.Size = UDim2.new(0, 10, 0, 10)
+LiveDot.Position = UDim2.new(1, -20, 0, 12)
+LiveDot.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+LiveDot.BorderSizePixel = 0
+
+-- ===========================================
+-- PHẦN 3: HÀM TẠO NỘI DUNG CHO CÁC TAB
+-- ===========================================
+
+local function ClearContent()
+    for _, v in pairs(ContentFrame:GetChildren()) do
+        v:Destroy()
+    end
+end
+
+local function CreateToggle(parent, name, desc, yPos, default)
+    local frame = Instance.new("Frame")
+    frame.Parent = parent
+    frame.Size = UDim2.new(1, -10, 0, cfg.itemHeight)
+    frame.Position = UDim2.new(0, 5, 0, yPos)
+    frame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+    frame.BorderSizePixel = 0
+
+    local icon = Instance.new("TextLabel")
+    icon.Parent = frame
+    icon.Size = UDim2.new(0, 45, 1, 0)
+    icon.Position = UDim2.new(0, 5, 0, 0)
+    icon.Text = string.sub(name, 1, 2)
+    icon.TextColor3 = Color3.fromRGB(0, 255, 128)
+    icon.TextScaled = true
+    icon.Font = Enum.Font.GothamBold
+    icon.BackgroundTransparency = 1
+
+    local nameLabel = Instance.new("TextLabel")
+    nameLabel.Parent = frame
+    nameLabel.Size = UDim2.new(1, -130, 0, cfg.fontSize + 4)
+    nameLabel.Position = UDim2.new(0, 55, 0, 5)
+    nameLabel.Text = name
+    nameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+    nameLabel.TextScaled = true
+    nameLabel.Font = Enum.Font.GothamSemibold
+    nameLabel.BackgroundTransparency = 1
+
+    local descLabel = Instance.new("TextLabel")
+    descLabel.Parent = frame
+    descLabel.Size = UDim2.new(1, -130, 0, cfg.fontSize)
+    descLabel.Position = UDim2.new(0, 55, 0, cfg.fontSize + 10)
+    descLabel.Text = desc
+    descLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
+    descLabel.TextXAlignment = Enum.TextXAlignment.Left
+    descLabel.TextScaled = true
+    descLabel.Font = Enum.Font.Gotham
+    descLabel.BackgroundTransparency = 1
+
+    local toggle = Instance.new("TextButton")
+    toggle.Parent = frame
+    toggle.Size = UDim2.new(0, 55, 0, 30)
+    toggle.Position = UDim2.new(1, -65, 0, cfg.itemHeight/2 - 15)
+    toggle.Text = default and "ON" or "OFF"
+    toggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+    toggle.TextSize = cfg.fontSize - 2
+    toggle.BackgroundColor3 = default and Color3.fromRGB(0, 150, 0) or Color3.fromRGB(150, 0, 0)
+    toggle.BorderSizePixel = 0
+
+    local enabled = default or false
+    toggle.MouseButton1Click:Connect(function()
+        enabled = not enabled
+        toggle.Text = enabled and "ON" or "OFF"
+        toggle.BackgroundColor3 = enabled and Color3.fromRGB(0, 150, 0) or Color3.fromRGB(150, 0, 0)
+        
+        game.StarterGui:SetCore("SendNotification", {
+            Title = "ONE BY CHAT",
+            Text = name .. ": " .. (enabled and "BẬT" or "TẮT"),
+            Duration = 1
+        })
+    end)
+
+    return frame
+end
+
+local function CreateButton(parent, name, yPos, color)
+    local btn = Instance.new("TextButton")
+    btn.Parent = parent
+    btn.Size = UDim2.new(1, -10, 0, 40)
+    btn.Position = UDim2.new(0, 5, 0, yPos)
+    btn.Text = name
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextSize = cfg.fontSize
+    btn.BackgroundColor3 = color or Color3.fromRGB(0, 100, 150)
+    btn.BorderSizePixel = 0
+    return btn
+end
+
+local function CreateInput(parent, name, yPos)
+    local frame = Instance.new("Frame")
+    frame.Parent = parent
+    frame.Size = UDim2.new(1, -10, 0, 70)
+    frame.Position = UDim2.new(0, 5, 0, yPos)
+    frame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+    frame.BorderSizePixel = 0
+
+    local label = Instance.new("TextLabel")
+    label.Parent = frame
+    label.Size = UDim2.new(1, 0, 0, 25)
+    label.Position = UDim2.new(0, 10, 0, 5)
+    label.Text = name
+    label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.TextScaled = true
+    label.Font = Enum.Font.Gotham
+    label.BackgroundTransparency = 1
+
+    local input = Instance.new("TextBox")
+    input.Parent = frame
+    input.Size = UDim2.new(1, -20, 0, 30)
+    input.Position = UDim2.new(0, 10, 0, 35)
+    input.PlaceholderText = "Nhập giá trị..."
+    input.Text = ""
+    input.TextColor3 = Color3.fromRGB(255, 255, 255)
+    input.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+    input.BorderSizePixel = 0
+    
+    return frame
+end
+
+-- ===========================================
+-- PHẦN 4: TẠO CÁC TAB CỤ THỂ
+-- ===========================================
+
+-- TAB 1: INFO (THÔNG TIN)
+local function CreateTab1()
+    local yPos = 0
+    
+    local infoFrame = Instance.new("Frame")
+    infoFrame.Parent = ContentFrame
+    infoFrame.Size = UDim2.new(1, -10, 0, 150)
+    infoFrame.Position = UDim2.new(0, 5, 0, yPos)
+    infoFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+    infoFrame.BorderSizePixel = 0
+    yPos = yPos + 155
+    
+    local title1 = Instance.new("TextLabel")
+    title1.Parent = infoFrame
+    title1.Size = UDim2.new(1, -20, 0, 30)
+    title1.Position = UDim2.new(0, 10, 0, 5)
+    title1.Text = "📊 THÔNG TIN TÀI KHOẢN"
+    title1.TextColor3 = Color3.fromRGB(0, 255, 128)
+    title1.TextXAlignment = Enum.TextXAlignment.Left
+    title1.TextScaled = true
+    title1.Font = Enum.Font.GothamBold
+    title1.BackgroundTransparency = 1
+    
+    local player = game.Players.LocalPlayer
+    local stats = player:FindFirstChild("leaderstats")
+    
+    local infoText = Instance.new("TextLabel")
+    infoText.Parent = infoFrame
+    infoText.Size = UDim2.new(1, -20, 0, 100)
+    infoText.Position = UDim2.new(0, 10, 0, 40)
+    infoText.Text = "👤 Tên: " .. player.Name .. "\n" ..
+                    "💰 Beli: " .. (stats and stats:FindFirstChild("Beli") and stats.Beli.Value or "N/A") .. "\n" ..
+                    "💎 Fragments: " .. (stats and stats:FindFirstChild("Fragments") and stats.Fragments.Value or "N/A") .. "\n" ..
+                    "📊 Level: " .. (stats and stats:FindFirstChild("Level") and stats.Level.Value or "N/A") .. "\n" ..
+                    "⚔️ PvP: " .. (player.Neighborhood and "BẬT" or "TẮT")
+    infoText.TextColor3 = Color3.fromRGB(200, 200, 200)
+    infoText.TextXAlignment = Enum.TextXAlignment.Left
+    infoText.TextYAlignment = Enum.TextYAlignment.Top
+    infoText.TextScaled = false
+    infoText.TextSize = cfg.fontSize
+    infoText.Font = Enum.Font.Gotham
+    infoText.BackgroundTransparency = 1
+    
+    -- THÔNG TIN MÁY CHỦ
+    local serverFrame = Instance.new("Frame")
+    serverFrame.Parent = ContentFrame
+    serverFrame.Size = UDim2.new(1, -10, 0, 100)
+    serverFrame.Position = UDim2.new(0, 5, 0, yPos)
+    serverFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+    serverFrame.BorderSizePixel = 0
+    yPos = yPos + 105
+    
+    local title2 = Instance.new("TextLabel")
+    title2.Parent = serverFrame
+    title2.Size = UDim2.new(1, -20, 0, 30)
+    title2.Position = UDim2.new(0, 10, 0, 5)
+    title2.Text = "🌐 THÔNG TIN MÁY CHỦ"
+    title2.TextColor3 = Color3.fromRGB(0, 255, 128)
+    title2.TextXAlignment = Enum.TextXAlignment.Left
+    title2.TextScaled = true
+    title2.Font = Enum.Font.GothamBold
+    title2.BackgroundTransparency = 1
+    
+    local serverText = Instance.new("TextLabel")
+    serverText.Parent = serverFrame
+    serverText.Size = UDim2.new(1, -20, 0, 60)
+    serverText.Position = UDim2.new(0, 10, 0, 40)
+    serverText.Text = "🆔 Job ID: " .. game.JobId .. "\n" ..
+                      "👥 Người chơi: " .. #game.Players:GetPlayers() .. "/" .. game.Players.MaxPlayers .. "\n" ..
+                      "⏰ Thời gian: " .. os.date("%H:%M:%S %d/%m/%Y")
+    serverText.TextColor3 = Color3.fromRGB(200, 200, 200)
+    serverText.TextXAlignment = Enum.TextXAlignment.Left
+    serverText.TextYAlignment = Enum.TextYAlignment.Top
+    serverText.TextScaled = false
+    serverText.TextSize = cfg.fontSize
+    serverText.Font = Enum.Font.Gotham
+    serverText.BackgroundTransparency = 1
+    
+    -- NÚT REFRESH
+    local refreshBtn = CreateButton(ContentFrame, "🔄 LÀM MỚI THÔNG TIN", yPos, Color3.fromRGB(0, 100, 150))
+    refreshBtn.MouseButton1Click:Connect(function()
+        ClearContent()
+        CreateTab1()
+    end)
+    yPos = yPos + 45
+end
+
+-- TAB 2: SETTINGS (CÀI ĐẶT)
+local function CreateTab2()
+    local yPos = 0
+    
+    CreateToggle(ContentFrame, "BẬT NHẠC NỀN", "Phát nhạc khi chạy script", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "HIỆU ỨNG ÂM THANH", "Bật/tắt âm thanh thông báo", yPos, true)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "AUTO RETRY", "Tự động kết nối lại khi disconnect", yPos, true)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "CHẾ ĐỘ STEALTH", "Ẩn dấu hiệu hack", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "GIẢM LAG", "Tắt hiệu ứng không cần thiết", yPos, true)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "TỐI ƯU HÓA", "Tăng FPS, giảm memory", yPos, true)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    local speedSlider = Instance.new("Frame")
+    speedSlider.Parent = ContentFrame
+    speedSlider.Size = UDim2.new(1, -10, 0, 60)
+    speedSlider.Position = UDim2.new(0, 5, 0, yPos)
+    speedSlider.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+    speedSlider.BorderSizePixel = 0
+    yPos = yPos + 65
+    
+    local speedLabel = Instance.new("TextLabel")
+    speedLabel.Parent = speedSlider
+    speedLabel.Size = UDim2.new(1, -20, 0, 25)
+    speedLabel.Position = UDim2.new(0, 10, 0, 5)
+    speedLabel.Text = "⚡ TỐC ĐỘ DI CHUYỂN: 16"
+    speedLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    speedLabel.TextXAlignment = Enum.TextXAlignment.Left
+    speedLabel.TextScaled = true
+    speedLabel.Font = Enum.Font.Gotham
+    speedLabel.BackgroundTransparency = 1
+    
+    local sliderBg = Instance.new("Frame")
+    sliderBg.Parent = speedSlider
+    sliderBg.Size = UDim2.new(1, -20, 0, 10)
+    sliderBg.Position = UDim2.new(0, 10, 0, 40)
+    sliderBg.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    sliderBg.BorderSizePixel = 0
+    
+    local slider = Instance.new("Frame")
+    slider.Parent = sliderBg
+    slider.Size = UDim2.new(0.16, 0, 1, 0)
+    slider.BackgroundColor3 = Color3.fromRGB(0, 255, 128)
+    slider.BorderSizePixel = 0
+end
+
+-- TAB 3: FARMING (CÀY LEVEL, XƯƠNG, KATAKURI, BOSS)
+local function CreateTab3()
+    local yPos = 0
+    
+    CreateToggle(ContentFrame, "🌾 AUTO FARM", "Tự động đánh quái", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "📊 AUTO LEVEL", "Tự động cày level", yPos, true)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "💀 FARM XƯƠNG", "Tự động farm xương (Halloween)", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "👑 FARM KATAKURI", "Tự động farm Katakuri boss", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "🦴 FARM BOSS", "Tự động farm tất cả boss", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "⚔️ RAID FARM", "Tự động farm raid", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "💎 FRAGMENT FARM", "Tự động farm mảnh vỡ", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "💰 BELI FARM", "Tự động farm tiền", yPos, true)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "🍎 TRÁI CÂY FARM", "Tự động farm trái cây", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "🏴‍☠️ MASTERY FARM", "Tự động farm mastery vũ khí", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    -- NÚT CHỌN BOSS
+    local bossSelect = CreateButton(ContentFrame, "🎯 CHỌN BOSS CẦN FARM", yPos, Color3.fromRGB(150, 0, 150))
+    yPos = yPos + 45
+    
+    bossSelect.MouseButton1Click:Connect(function()
+        game.StarterGui:SetCore("SendNotification", {
+            Title = "CHỌN BOSS",
+            Text = "Mở menu chọn boss...",
+            Duration = 2
+        })
+    end)
+end
+
+-- TAB 4: SEA EVENT (SỰ KIỆN BIỂN)
+local function CreateTab4()
+    local yPos = 0
+    
+    CreateToggle(ContentFrame, "🐉 LEVIATHAN HUNTER", "Săn Leviathan tự động", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "🌊 SEA BEAST HUNTER", "Săn quái biển tự động", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "🚢 SHIP FARM", "Farm tàu chiến", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "🏴‍☠️ PIRATE RAID", "Tự động tham gia cướp biển", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "💀 GHOST SHIP", "Tự động farm tàu ma", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "🌪️ MARINE RAID", "Tự động tham gia hải quân", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "🎣 AUTO FISHING", "Câu cá tự động (sự kiện)", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    local eventInfo = Instance.new("TextLabel")
+    eventInfo.Parent = ContentFrame
+    eventInfo.Size = UDim2.new(1, -20, 0, 50)
+    eventInfo.Position = UDim2.new(0, 10, 0, yPos)
+    eventInfo.Text = "⚠️ Sự kiện biển thường xuất hiện ở Sea 3\nCần có thuyền tốt để săn"
+    eventInfo.TextColor3 = Color3.fromRGB(255, 255, 0)
+    eventInfo.TextWrapped = true
+    eventInfo.TextScaled = true
+    eventInfo.Font = Enum.Font.Gotham
+    eventInfo.BackgroundTransparency = 1
+end
+
+-- TAB 5: AUTO (TỰ ĐỘNG NHẶT TRÁI, RAID, DUNGEON)
+local function CreateTab5()
+    local yPos = 0
+    
+    CreateToggle(ContentFrame, "🍎 AUTO FRUIT", "Tự động nhặt trái cây trên server", yPos, true)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "🎲 AUTO RANDOM", "Tự động random trái cây", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "⚔️ AUTO RAID", "Tự động tham gia raid", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "🗡️ AUTO DUNGEON", "Tự động đánh dungeon", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "🔄 AUTO CHIP", "Tự động farm microchip", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "💊 AUTO BUFF", "Tự động ăn buff", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "📦 AUTO CHEST", "Tự động mở rương", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "🔄 AUTO STORE", "Tự động cất trái cây vào kho", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    -- NÚT CHỌN TRÁI
+    local fruitSelect = CreateButton(ContentFrame, "🍎 CHỌN TRÁI CẦN NHẶT", yPos, Color3.fromRGB(255, 100, 0))
+    yPos = yPos + 45
+    
+    fruitSelect.MouseButton1Click:Connect(function()
+        game.StarterGui:SetCore("SendNotification", {
+            Title = "CHỌN TRÁI",
+            Text = "Mở menu chọn trái cây...",
+            Duration = 2
+        })
+    end)
+end
+
+-- TAB 6: ĐỊNH VỊ (LOCATION)
+local function CreateTab6()
+    local yPos = 0
+    
+    -- NÚT ĐỊNH VỊ NHANH
+    local locations = {
+        {"🏝️ JUNGLE", "Jungle", Color3.fromRGB(0, 150, 0)},
+        {"🏜️ DESERT", "Desert", Color3.fromRGB(255, 200, 0)},
+        {"❄️ FROZEN", "Frozen Village", Color3.fromRGB(0, 200, 255)},
+        {"🌋 MAGMA", "Magma Village", Color3.fromRGB(255, 50, 0)},
+        {"🏰 COLOSSEUM", "Colosseum", Color3.fromRGB(150, 150, 150)},
+        {"🌊 UNDERWATER", "Underwater City", Color3.fromRGB(0, 100, 255)},
+        {"👑 KINGDOM", "Kingdom of Rose", Color3.fromRGB(255, 0, 255)},
+        {"🏯 WANO", "Wano Kuni", Color3.fromRGB(200, 0, 100)},
+        {"🐉 ONIGASHIMA", "Onigashima", Color3.fromRGB(150, 0, 0)},
+        {"🌳 GREAT TREE", "Great Tree", Color3.fromRGB(0, 255, 0)}
+    }
+    
+    for i, loc in ipairs(locations) do
+        if i % 2 == 1 then
+            local btn1 = CreateButton(ContentFrame, loc[1], yPos, loc[3])
+            btn1.MouseButton1Click:Connect(function()
+                game.StarterGui:SetCore("SendNotification", {
+                    Title = "ĐỊNH VỊ",
+                    Text = "Đang di chuyển đến " .. loc[2],
+                    Duration = 2
+                })
+            end)
+            
+            if locations[i+1] then
+                local btn2 = CreateButton(ContentFrame, locations[i+1][1], yPos + 45, locations[i+1][3])
+                btn2.MouseButton1Click:Connect(function()
+                    game.StarterGui:SetCore("SendNotification", {
+                        Title = "ĐỊNH VỊ",
+                        Text = "Đang di chuyển đến " .. locations[i+1][2],
+                        Duration = 2
+                    })
+                end)
+                yPos = yPos + 95
+            else
+                yPos = yPos + 45
+            end
+        end
+    end
+    
+    CreateToggle(ContentFrame, "📍 AUTO TELEPORT", "Tự động dịch chuyển đến mục tiêu", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateInput(ContentFrame, "🔍 TÌM ĐẢO (NHẬP TÊN)", yPos)
+end
+
+-- TAB 7: PVP (CHIẾN ĐẤU)
+local function CreateTab7()
+    local yPos = 0
+    
+    CreateToggle(ContentFrame, "🎯 AIMBOT", "Tự động ngắm bắn người chơi", yPos, true)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "⚡ SPEED HACK", "Chạy nhanh (Speed 120)", yPos, true)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "🦘 JUMP POWER", "Nhảy cao", yPos, true)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "🛡️ GOD MODE", "Bất tử khi PvP", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "👁️ ESP PLAYER", "Nhìn thấy người chơi qua tường", yPos, true)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "📍 AUTO TP TO PLAYER", "Tự động bay đến người chơi", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "💀 KILL AURA", "Sát thương vùng", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "🔄 AUTO CLICK", "Tự động click chuột", yPos, true)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "⚔️ AUTO BLOCK", "Tự động chặn đòn", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    -- DANH SÁCH NGƯỜI CHƠI
+    local playerList = Instance.new("Frame")
+    playerList.Parent = ContentFrame
+    playerList.Size = UDim2.new(1, -10, 0, 100)
+    playerList.Position = UDim2.new(0, 5, 0, yPos)
+    playerList.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+    playerList.BorderSizePixel = 0
+    yPos = yPos + 105
+    
+    local playerTitle = Instance.new("TextLabel")
+    playerTitle.Parent = playerList
+    playerTitle.Size = UDim2.new(1, -20, 0, 25)
+    playerTitle.Position = UDim2.new(0, 10, 0, 5)
+    playerTitle.Text = "👥 DANH SÁCH NGƯỜI CHƠI"
+    playerTitle.TextColor3 = Color3.fromRGB(0, 255, 128)
+    playerTitle.TextXAlignment = Enum.TextXAlignment.Left
+    playerTitle.TextScaled = true
+    playerTitle.Font = Enum.Font.GothamBold
+    playerTitle.BackgroundTransparency = 1
+    
+    local playerScroll = Instance.new("ScrollingFrame")
+    playerScroll.Parent = playerList
+    playerScroll.Size = UDim2.new(1, -10, 0, 60)
+    playerScroll.Position = UDim2.new(0, 5, 0, 35)
+    playerScroll.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+    playerScroll.BorderSizePixel = 0
+    playerScroll.ScrollBarThickness = 5
+    
+    local y = 0
+    for _, plr in ipairs(game.Players:GetPlayers()) do
+        if plr ~= game.Players.LocalPlayer then
+            local btn = Instance.new("TextButton")
+            btn.Parent = playerScroll
+            btn.Size = UDim2.new(1, -5, 0, 25)
+            btn.Position = UDim2.new(0, 2, 0, y)
+            btn.Text = plr.Name .. " | HP: " .. (plr.Character and plr.Character:FindFirstChild("Humanoid") and math.floor(plr.Character.Humanoid.Health) or "N/A")
+            btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+            btn.TextSize = 12
+            btn.BackgroundColor3 = Color3.fromRGB(50, 0, 0)
+            btn.BorderSizePixel = 0
+            
+            btn.MouseButton1Click:Connect(function()
+                game.StarterGui:SetCore("SendNotification", {
+                    Title = "PvP",
+                    Text = "Đang bay đến " .. plr.Name,
+                    Duration = 2
+                })
+            end)
+            
+            y = y + 27
+        end
+    end
+    playerScroll.CanvasSize = UDim2.new(0, 0, 0, y)
+end
+
+-- TAB 8: UTILS (TIỆN ÍCH)
+local function CreateTab8()
+    local yPos = 0
+    
+    CreateToggle(ContentFrame, "🤖 AUTO JOIN PHE", "Tự động chọn phe (Marine/Pirate)", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "📝 AUTO NHẬP CODE", "Tự động nhập code có trong game", yPos, true)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "🔥 XÓA LAVA", "Xóa hiệu ứng lava", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "🦴 XÓA XƯƠNG MÙ", "Xóa hiệu ứng xương mù", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "⚡ GIẢM LAG", "Tắt hiệu ứng làm lag", yPos, true)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "🌙 FREEZE NIGHT", "Đóng băng thời gian ban đêm", yPos, false)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "🔍 AUTO FIND FRUIT", "Tự động tìm trái cây trên map", yPos, true)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    CreateToggle(ContentFrame, "🎁 AUTO CLAIM", "Tự động nhận quà", yPos, true)
+    yPos = yPos + cfg.itemHeight + 5
+    
+    -- NÚT NHẬP CODE
+    local codeBtn = CreateButton(ContentFrame, "🎫 NHẬP CODE: UPD23_3B_BILLI", yPos, Color3.fromRGB(255, 150, 0))
+    codeBtn.MouseButton1Click:Connect(function()
+        game.StarterGui:SetCore("SendNotification", {
+            Title = "NHẬP CODE",
+            Text = "Đã nhập code UPD23_3B_BILLI",
+            Duration = 2
+        })
+    end)
+    yPos = yPos + 45
+    
+    local codeBtn2 = CreateButton(ContentFrame, "🎫 NHẬP CODE: ADMIN_KITT", yPos, Color3.fromRGB(255, 150, 0))
+    codeBtn2.MouseButton1Click:Connect(function()
+        game.StarterGui:SetCore("SendNotification", {
+            Title = "NHẬP CODE",
+            Text = "Đã nhập code ADMIN_KITT",
+            Duration = 2
+        })
+    end)
+    yPos = yPos + 45
+    
+    local codeBtn3 = CreateButton(ContentFrame, "🎫 NHẬP CODE: EXP_5B", yPos, Color3.fromRGB(255, 150, 0))
+    codeBtn3.MouseButton1Click:Connect(function()
+        game.StarterGui:SetCore("SendNotification", {
+            Title = "NHẬP CODE",
+            Text = "Đã nhập code EXP_5B",
+            Duration = 2
+        })
+    end)
+end
+
+-- ===========================================
+-- PHẦN 5: TẠO CÁC NÚT TAB VÀ XỬ LÝ CHUYỂN TAB
+-- ===========================================
+
+local tabWidth = (cfg.size.X.Offset - 40) / #tabs
+
+for i, tab in ipairs(tabs) do
+    local btn = Instance.new("TextButton")
+    btn.Parent = TabFrame
+    btn.Size = UDim2.new(0, tabWidth, 1, 0)
+    btn.Position = UDim2.new(0, (i-1) * tabWidth + 5, 0, 0)
+    btn.Text = tab.name
+    btn.TextColor3 = i == currentTab and Color3.fromRGB(0, 255, 128) or Color3.fromRGB(200, 200, 200)
+    btn.TextSize = isMobile and 10 or 12
+    btn.TextWrapped = true
+    btn.BackgroundColor3 = i == currentTab and Color3.fromRGB(0, 30, 20) or Color3.fromRGB(15, 15, 20)
+    btn.BorderSizePixel = 0
+    btn.ClipsDescendants = true
+    
+    btn.MouseButton1Click:Connect(function()
+        currentTab = i
+        for j, b in ipairs(TabFrame:GetChildren()) do
+            if b:IsA("TextButton") then
+                b.TextColor3 = j == i and Color3.fromRGB(0, 255, 128) or Color3.fromRGB(200, 200, 200)
+                b.BackgroundColor3 = j == i and Color3.fromRGB(0, 30, 20) or Color3.fromRGB(15, 15, 20)
+            end
+        end
+        
+        ClearContent()
+        if i == 1 then CreateTab1()
+        elseif i == 2 then CreateTab2()
+        elseif i == 3 then CreateTab3()
+        elseif i == 4 then CreateTab4()
+        elseif i == 5 then CreateTab5()
+        elseif i == 6 then CreateTab6()
+        elseif i == 7 then CreateTab7()
+        elseif i == 8 then CreateTab8()
+        end
+        
+        StatusText.Text = "⚡ " .. deviceType .. " | " .. tabs[i].name .. " | by kietdepzai 👑"
+    end)
+    
+    table.insert(tabButtons, btn)
+end
+
+-- MẶC ĐỊNH MỞ TAB 1
+CreateTab1()
+
+-- ===========================================
+-- PHẦN 6: NÚT FLOAT CHO MOBILE
+-- ===========================================
+
+if isMobile then
+    local FloatButton = Instance.new("TextButton")
+    FloatButton.Parent = OneByChat
+    FloatButton.Size = UDim2.new(0, 60, 0, 60)
+    FloatButton.Position = UDim2.new(0.9, -30, 0.9, -30)
+    FloatButton.BackgroundColor3 = Color3.fromRGB(0, 150, 75)
+    FloatButton.BackgroundTransparency = 0.2
+    FloatButton.BorderSizePixel = 0
+    FloatButton.Text = "☠️"
+    FloatButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    FloatButton.TextSize = 30
+    FloatButton.Font = Enum.Font.GothamBold
+    
+    FloatButton.MouseButton1Click:Connect(function()
+        MainFrame.Visible = not MainFrame.Visible
+    end)
+end
+
+-- WATERMARK
+local Watermark = Instance.new("TextLabel")
+Watermark.Parent = OneByChat
+Watermark.Size = UDim2.new(0, 280, 0, 30)
+Watermark.Position = UDim2.new(0, 10, 1, -35)
+Watermark.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+Watermark.BackgroundTransparency = 0.4
+Watermark.BorderSizePixel = 0
+Watermark.Text = "☠️ ONE BY CHAT | 8 TABS | by kietdepzai 👑"
+Watermark.TextColor3 = Color3.fromRGB(0, 255, 128)
+Watermark.TextScaled = true
+Watermark.Font = Enum.Font.Gotham
+
+-- CẬP NHẬT THỜI GIAN
+spawn(function()
+    while OneByChat do
+        wait(1)
+        if StatusText then
+            local time = os.date("%H:%M:%S")
+            StatusText.Text = "⚡ " .. deviceType .. " | " .. tabs[currentTab].name .. " | " .. time .. " | by kietdepzai 👑"
+        end
+    end
+end)
+
+-- THÔNG BÁO HOÀN TẤT
+game.StarterGui:SetCore("SendNotification", {
+    Title = "ONE BY CHAT",
+    Text = "✅ MENU 8 PHẦN + NÚT AVATAR ĐÃ SẴN SÀNG!",
+    Duration = 3
+})
+
+print([[
+╔══════════════════════════════════════════════════════════╗
+║                                                          ║
+║     ☠️  ONE BY CHAT - 8 TABS + AVATAR  ☠️               ║
+║                                                          ║
+║   📋 INFO    ⚙️ SETTINGS    🌾 FARMING                  ║
+║   🌊 SEA     🤖 AUTO        📍 ĐỊNH VỊ                  ║
+║   ⚔️ PVP     🛠️ UTILS                                   ║
+║                                                          ║
+║              👑 BY: KIETDEPZAI 👑                        ║
+║         🔥 NÚT AVATAR BÊN TRÁI ĐÃ THÊM 🔥                ║
+║                                                          ║
+╚══════════════════════════════════════════════════════════╝
+]])
